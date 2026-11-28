@@ -91,7 +91,28 @@ function simpan(){
  localStorage.setItem(KEY,JSON.stringify(data));
 }
 
+async function muatPasien(){
+  const { data: pasienDB, error } = await supabaseClient
+    .from("patients")
+    .select("id,nomor_rm,nama_pasien,ruangan,diet")
+    .order("created_at", { ascending: false });
 
+  if(error){
+    alert("Gagal memuat pasien: " + error.message);
+    return;
+  }
+
+  data = (pasienDB || []).map(p => ({
+    id: p.id,
+    nomor_rm: p.nomor_rm,
+    nama: p.nama_pasien,
+    tanggal_lahir: "",
+    kamar: p.ruangan,
+    diet: p.diet,
+    waktu: "Belum ditentukan",
+    status: "Belum"
+  }));
+  }
 async function masuk(){
   const email = document.getElementById("emailLogin").value.trim();
   const password = document.getElementById("passwordLogin").value;
@@ -146,8 +167,8 @@ async function masuk(){
     "Selamat datang, " + pengguna;
 
   buatMenu();
-  tampil("Beranda");
-}
+await muatPasien();
+tampil("Beranda");
 
  
 
