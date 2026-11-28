@@ -107,6 +107,7 @@ function keluar(){
 function buatMenu(){
  let daftar=["Beranda"];daftar.push("Jadwal Petugas");
  if(jabatan==="Ahli Gizi") daftar.push("Data Pasien","Laporan");
+if(jabatan==="Pramusaji") daftar.push("Data Pasien");
  if(jabatan==="Juru Masak") daftar.push("Dapur");
  if(jabatan==="Pramusaji") daftar.push("Distribusi");
  if(jabatan==="Kepala Instalasi") daftar.push("Monitoring","Laporan");
@@ -129,17 +130,19 @@ function tampil(halaman){
    <div><b>${data.length}</b><br>Total porsi demo</div>
   </div></div>`;
  }
- else if(halaman==="Data Pasien" && jabatan==="Ahli Gizi"){
+ else if(halaman==="Data Pasien" && (jabatan==="Ahli Gizi" || jabatan==="Pramusaji")){
   area.innerHTML=`
   <div class="card"><h3>Tambah Data Pasien Demo</h3>
-  <input id="pNama" placeholder="Nama pasien fiktif">
-  <input id="pKamar" placeholder="Nomor kamar">
-  <select id="pDiet">
+  <input id="pRM" placeholder="Nomor Rekam Medis">
+<input id="pNama" placeholder="Nama pasien">
+<input id="pKamar" placeholder="Ruangan">
+ 
+  <select id="pDiet" ${jabatan==="Pramusaji"?"disabled":""}>
    <option>Biasa</option><option>Rendah Garam</option>
    <option>Diabetes</option><option>Rendah Lemak</option>
    <option>Diet Lunak</option>
   </select>
-  <select id="pWaktu">
+  <select id="pWaktu" ${jabatan==="Pramusaji"?"disabled":""}>
    <option>Pagi</option><option>Siang</option><option>Malam</option>
   </select>
   <button onclick="tambahPasien()">Simpan Data Demo</button>
@@ -259,15 +262,40 @@ else if((halaman==="Laporan" && (jabatan==="Ahli Gizi"||jabatan==="Kepala Instal
 }
 
 function tambahPasien(){
- let nama=document.getElementById("pNama").value.trim();
- let kamar=document.getElementById("pKamar").value.trim();
- let diet=document.getElementById("pDiet").value;
- let waktu=document.getElementById("pWaktu").value;
- if(!nama||!kamar){alert("Isi nama demo dan nomor kamar.");return;}
- data.push({nama,kamar,diet,waktu,status:"Belum"});
- simpan();
- tampil("Data Pasien");
+  let nomorRM=document.getElementById("pRM").value.trim();
+  let nama=document.getElementById("pNama").value.trim();
+  let kamar=document.getElementById("pKamar").value.trim();
+
+  if(!nomorRM || !nama || !kamar){
+    alert("Isi nomor RM, nama dan ruangan.");
+    return;
+  }
+
+  let pasien=data.find(p=>p.nomor_rm===nomorRM);
+
+  if(pasien){
+    pasien.nama=nama;
+    pasien.kamar=kamar;
+  }else{
+    data.push({
+      nomor_rm:nomorRM,
+      nama:nama,
+      kamar:kamar,
+      diet:jabatan==="Ahli Gizi"
+        ? document.getElementById("pDiet").value
+        : "Menunggu Ahli Gizi",
+      waktu:jabatan==="Ahli Gizi"
+        ? document.getElementById("pWaktu").value
+        : "Belum ditentukan",
+      status:"Belum"
+    });
+  }
+
+  simpan();
+  alert("Data pasien berhasil disimpan.");
+  tampil("Data Pasien");
 }
+
 
 function tabelPasien(aksi){
  if(data.length===0)return "<p>Belum ada data.</p>";
