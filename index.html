@@ -261,6 +261,7 @@ else if((halaman==="Laporan" && (jabatan==="Ahli Gizi"||jabatan==="Kepala Instal
  }
 }
 
+
 function tambahPasien(){
   let nomorRM=document.getElementById("pRM").value.trim();
   let nama=document.getElementById("pNama").value.trim();
@@ -276,6 +277,11 @@ function tambahPasien(){
   if(pasien){
     pasien.nama=nama;
     pasien.kamar=kamar;
+
+    if(jabatan==="Ahli Gizi"){
+      pasien.diet=document.getElementById("pDiet").value;
+      pasien.waktu=document.getElementById("pWaktu").value;
+    }
   }else{
     data.push({
       nomor_rm:nomorRM,
@@ -295,6 +301,9 @@ function tambahPasien(){
   alert("Data pasien berhasil disimpan.");
   tampil("Data Pasien");
 }
+
+
+  
 
 
 function tabelPasien(aksi){
