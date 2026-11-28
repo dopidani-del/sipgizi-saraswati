@@ -46,16 +46,15 @@ const supabaseClient = window.supabase.createClient(
 <!-- LOGIN -->
 <section id="login" class="card">
 <h3>Login Pengguna</h3>
-<p class="small">MODE DEMO – gunakan nama dan pilih jabatan.</p>
-<label>Nama pengguna</label>
-<input id="namaLogin" placeholder="Contoh: Petugas Demo">
-<label>Jabatan</label>
-<select id="jabatan">
-<option value="">-- Pilih jabatan --</option>
-<option>Ahli Gizi</option>
-<option>Juru Masak</option>
-<option>Pramusaji</option>
-</select>
+<p class="small">Login petugas Instalasi Gizi RSU Saraswati.</p>
+<label>Email Petugas</label>
+<input id="emailLogin" type="email"
+placeholder="Masukkan email">
+
+<label>Password</label>
+<input id="passwordLogin" type="password"
+placeholder="Masukkan password">
+
 <button onclick="masuk()">Masuk Aplikasi</button>
 </section>
 
@@ -63,7 +62,7 @@ const supabaseClient = window.supabase.createClient(
 <section id="aplikasi" class="hidden">
 <div class="card">
 <b id="salam"></b>
-<p class="small">Akses demo sesuai jabatan yang dipilih.</p>
+<p class="small">Akses sesuai jabatan petugas yang terdaftar.</p>
 <button class="secondary" onclick="keluar()">Keluar</button>
 </div>
 
@@ -88,28 +87,84 @@ function simpan(){
  localStorage.setItem(KEY,JSON.stringify(data));
 }
 
-function masuk(){
- pengguna=document.getElementById("namaLogin").value.trim();
- jabatan=document.getElementById("jabatan").value;
- if(!pengguna || !jabatan){
-  alert("Isi nama dan pilih jabatan terlebih dahulu.");
-  return;
- }
- document.getElementById("login").classList.add("hidden");
- document.getElementById("aplikasi").classList.remove("hidden");
- document.getElementById("salam").textContent="Selamat datang, "+pengguna+" – "+jabatan;
- buatMenu();
- tampil("Beranda");
+
+async function masuk(){
+  const email = document.getElementById("emailLogin").value.trim();
+  const password = document.getElementById("passwordLogin").value;
+
+  if(!email || !password){
+    alert("Masukkan email dan password.");
+    return;
+  }
+
+  const { data: hasil, error } =
+    await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+  if(error){
+    alert("Login gagal: " + error.message);
+    return;
+  }
+
+  const { data: profil, error: errorProfil } =
+    await supabaseClient
+      .from("staff_profiles")
+      .select("nama_petugas,jabatan")
+      .eq("id", hasil.user.id)
+      .single();
+
+  if(errorProfil || !profil){
+    await supabaseClient.auth.signOut();
+    alert("Profil petugas tidak ditemukan.");
+    return;
+  }
+
+  const daftarJabatan = {
+    ahli_gizi: "Ahli Gizi",
+    pramusaji: "Pramusaji",
+    juru_masak: "Juru Masak"
+  };
+
+  if(!daftarJabatan[profil.jabatan]){
+    await supabaseClient.auth.signOut();
+    alert("Jabatan petugas tidak dikenali.");
+    return;
+  }
+
+  pengguna = profil.nama_petugas;
+  jabatan = daftarJabatan[profil.jabatan];
+
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("aplikasi").classList.remove("hidden");
+  document.getElementById("salam").textContent =
+    "Selamat datang, " + pengguna;
+
+  buatMenu();
+  tampil("Beranda");
 }
 
-function keluar(){
- pengguna="";
- jabatan="";
- document.getElementById("aplikasi").classList.add("hidden");
- document.getElementById("login").classList.remove("hidden");
- document.getElementById("namaLogin").value="";
- document.getElementById("jabatan").value="";
+ 
+
+
+async function keluar(){
+  const { error } = await supabaseClient.auth.signOut();
+
+  if(error){
+    alert("Gagal keluar: " + error.message);
+    return;
+  }
+
+  pengguna = "";
+  jabatan = "";
+
+  document.getElementById("aplikasi").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("emailLogin").value = "";
+  document.getElementById("passwordLogin").value = "";
 }
+
 
 function buatMenu(){
  let daftar=["Beranda"];daftar.push("Jadwal Petugas");
@@ -117,7 +172,6 @@ function buatMenu(){
 if(jabatan==="Pramusaji") daftar.push("Data Pasien");
  if(jabatan==="Juru Masak") daftar.push("Dapur");
  if(jabatan==="Pramusaji") daftar.push("Distribusi");
- if(jabatan==="Kepala Instalasi") daftar.push("Monitoring","Laporan");
  daftar.push("Tentang");
 
  document.getElementById("menu").innerHTML=daftar.map(x=>
