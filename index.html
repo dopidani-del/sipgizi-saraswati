@@ -328,7 +328,8 @@ else if((halaman==="Laporan" && (jabatan==="Ahli Gizi"||jabatan==="Kepala Instal
 }
 
 
-function tambahPasien(){
+
+async function tambahPasien(){
   let nomorRM=document.getElementById("pRM").value.trim();
   let tanggalLahir=document.getElementById("pLahir").value.trim();
   let nama=document.getElementById("pNama").value.trim();
@@ -339,9 +340,47 @@ function tambahPasien(){
     return;
   }
 
-  let pasien=data.find(p =>
-    p.nomor_rm===nomorRM
-  );
+  let pasien=data.find(p => p.nomor_rm===nomorRM);
+
+  let payload={
+    nomor_rm:nomorRM,
+    nama_pasien:nama,
+    ruangan:kamar
+  };
+
+  if(jabatan==="Ahli Gizi"){
+    payload.diet=document.getElementById("pDiet").value;
+  }
+
+  const {data:pasienDB,error:cariError} =
+    await supabaseClient
+      .from("patients")
+      .select("id")
+      .eq("nomor_rm",nomorRM)
+      .maybeSingle();
+
+  if(cariError){
+    alert("Gagal memeriksa data: "+cariError.message);
+    return;
+  }
+
+  let hasil;
+
+  if(pasienDB){
+    hasil=await supabaseClient
+      .from("patients")
+      .update(payload)
+      .eq("id",pasienDB.id);
+  }else{
+    hasil=await supabaseClient
+      .from("patients")
+      .insert(payload);
+  }
+
+  if(hasil.error){
+    alert("Gagal menyimpan ke Supabase: "+hasil.error.message);
+    return;
+  }
 
   if(pasien){
     pasien.tanggal_lahir=tanggalLahir;
@@ -370,9 +409,10 @@ function tambahPasien(){
   }
 
   simpan();
-  alert("Data pasien berhasil disimpan.");
+  alert("Data berhasil disimpan ke Supabase.");
   tampil("Data Pasien");
 }
+
  
  
 function tabelPasien(aksi){
