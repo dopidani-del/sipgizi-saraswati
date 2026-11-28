@@ -370,12 +370,9 @@ function cetakSemuaStiker(){
       </div>
 
       <div class="pesan">
-        Pasien yang kami hormati<br>
-        Di mohon makanan ini di konsumsi
-        kurang dari 1 jam.<br>
-        Peralatan makan kotor akan diambil
-        setelah satu jam oleh petugas.<br>
-        Terima Kasih, Semoga lekas sembuh
+        Mohon makanan dikonsumsi<br>
+maksimal 1 jam setelah diterima.<br>
+Terima kasih, semoga lekas sembuh.
       </div>
     </div>
   `).join("");
@@ -396,38 +393,40 @@ function cetakSemuaStiker(){
     color:black;
   }
   .stiker{
-    width:4.5cm;
-    height:3.5cm;
-    box-sizing:border-box;
-    border:2px solid black;
-    padding:2mm;
-    page-break-after:always;
-    break-after:page;
-  }
+  width:4.5cm;
+  height:3.5cm;
+  box-sizing:border-box;
+  border:1px solid black;
+  padding:1.5mm;
+  overflow:hidden;
+  page-break-after:always;
+  break-after:page;
+}
   .stiker:last-child{
     page-break-after:auto;
     break-after:auto;
   }
   .judul{
-  text-align:right;
-  font-size:9px;
+  text-align:left;
+  font-size:7px;
   font-weight:bold;
-  line-height:1.2;
+  line-height:1.1;
+  margin-bottom:3px;
 }
   .data{
-  font-size:9px;
+  font-size:8px;
   font-weight:bold;
-  line-height:1.3;
-  margin-top:4px;
+  line-height:1.2;
+  margin-top:3px;
 }
   .pesan{
   text-align:center;
   border-top:1px solid #ccc;
   margin-top:3px;
   padding-top:2px;
-  font-size:7px;
+  font-size:5px;
   font-weight:bold;
-  line-height:1.2;
+  line-height:1.1;
 }
   </style>
   </head>
