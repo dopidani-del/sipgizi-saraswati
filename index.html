@@ -311,10 +311,17 @@ function tabelPasien(aksi){
 }
 
 function ubahStatus(i){
- if(jabatan!=="Pramusaji" && jabatan!=="Ahli Gizi")return;
- data[i].status=data[i].status==="Sudah"?"Belum":"Sudah";
- simpan();
- tampil(jabatan==="Pramusaji"?"Distribusi":"Data Pasien");
+  if(jabatan!=="Pramusaji" && jabatan!=="Ahli Gizi") return;
+
+  if(data[i].diet==="Menunggu Ahli Gizi" ||
+     data[i].waktu==="Belum ditentukan"){
+    alert("Menunggu Ahli Gizi menetapkan diet dan waktu makan.");
+    return;
+  }
+
+  data[i].status=data[i].status==="Sudah"?"Belum":"Sudah";
+  simpan();
+  tampil(jabatan==="Pramusaji"?"Distribusi":"Data Pasien");
 }
 
 function aman(teks){
