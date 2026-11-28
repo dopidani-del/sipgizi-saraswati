@@ -384,14 +384,22 @@ Terima kasih, semoga lekas sembuh.
   <title>Stiker Semua Pasien</title>
   <style>
   @page{
-    size:4.5cm 3.5cm;
-    margin:0;
-  }
+  size:A4 portrait;
+  margin:1cm;
+}
   body{
     margin:0;
     font-family:"Times New Roman",serif;
     color:black;
   }
+  .lembar{
+  display:grid;
+  grid-template-columns:repeat(4,4.5cm);
+  grid-auto-rows:3.5cm;
+  gap:0.3cm;
+  justify-content:center;
+  align-content:start;
+}
   .stiker{
   width:4.5cm;
   height:3.5cm;
@@ -399,6 +407,10 @@ Terima kasih, semoga lekas sembuh.
   border:1px solid black;
   padding:1.5mm;
   overflow:hidden;
+  page-break-inside:avoid;
+  break-inside:avoid;
+}
+  .stiker:nth-child(16n){
   page-break-after:always;
   break-after:page;
 }
@@ -431,11 +443,9 @@ Terima kasih, semoga lekas sembuh.
   </style>
   </head>
   <body>
-  
-  
-  
-  
-  ${isi}
+<div class="lembar">
+${isi}
+</div>
   <script>
   window.onload=function(){
     window.print();
