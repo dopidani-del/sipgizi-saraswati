@@ -309,10 +309,14 @@ function tambahPasien(){
   tampil("Data Pasien");
 }
  
+ 
 function tabelPasien(aksi){
   if(data.length===0)return "<p>Belum ada data.</p>";
 
-  return `<div class="tablewrap"><table>
+  return `<div class="card">
+  ${jabatan==="Pramusaji"?
+  `<button onclick="cetakSemuaStiker()">Cetak Semua Stiker</button>`:""}
+  <div class="tablewrap"><table>
   <tr>
   <th>Nama</th>
   <th>Kamar</th>
@@ -328,101 +332,107 @@ function tabelPasien(aksi){
   <td>${aman(p.waktu)}</td>
   <td>${p.status}</td>
   <td>
-  <button onclick="cetakStiker(${i})">Cetak Stiker</button>
   ${aksi?`<button onclick="ubahStatus(${i})">${p.status==="Sudah"?"Batalkan":"Tandai terkirim"}</button>`:""}
   </td>
   </tr>`).join("")}
-  </table></div>`;
+  </table></div></div>`;
 }
- 
 
 
 
-
-
-
-  
-
-
-
-function cetakStiker(i){
-  let p=data[i];
+function cetakSemuaStiker(){
+  if(data.length===0){
+    alert("Belum ada data pasien.");
+    return;
+  }
 
   let w=window.open("","_blank");
+
   if(!w){
     alert("Izinkan pop-up untuk mencetak stiker.");
     return;
   }
 
+  let isi=data.map(p=>`
+    <div class="stiker">
+      <div class="judul">
+        Instalasi Gizi<br>
+        RSU SARASWATI<br>
+        AVISENA
+      </div>
+
+      <div class="data">
+        Nomor RM : ${aman(p.nomor_rm || "-")}<br>
+        Nama : ${aman(p.nama)}<br>
+        Tgl Lahir : ${aman(p.tanggal_lahir || "-")}<br>
+        Ruangan : ${aman(p.kamar)}<br>
+        Diit : ${aman(p.diet)}
+      </div>
+
+      <div class="pesan">
+        Pasien yang kami hormati<br>
+        Di mohon makanan ini di konsumsi
+        kurang dari 1 jam.<br>
+        Peralatan makan kotor akan diambil
+        setelah satu jam oleh petugas.<br>
+        Terima Kasih, Semoga lekas sembuh
+      </div>
+    </div>
+  `).join("");
+
   w.document.write(`
   <!DOCTYPE html>
   <html>
   <head>
-  <title>Stiker Pasien</title>
+  <title>Stiker Semua Pasien</title>
   <style>
-  @page {
-    size: 10cm 8.5cm;
-    margin: 0;
+  @page{
+    size:10cm 8.5cm;
+    margin:0;
   }
   body{
+    margin:0;
     font-family:"Times New Roman",serif;
-    margin:5mm;
     color:black;
   }
   .stiker{
-    border:2px solid black;
-    padding:7mm;
-    min-height:7cm;
+    width:10cm;
+    height:8.5cm;
     box-sizing:border-box;
+    border:2px solid black;
+    padding:6mm;
+    page-break-after:always;
+    break-after:page;
+  }
+  .stiker:last-child{
+    page-break-after:auto;
+    break-after:auto;
   }
   .judul{
     text-align:right;
-    font-size:19px;
+    font-size:17px;
     font-weight:bold;
     line-height:1.4;
   }
   .data{
-    font-size:19px;
+    font-size:17px;
     font-weight:bold;
-    line-height:1.9;
-    margin-top:20px;
+    line-height:1.8;
+    margin-top:12px;
   }
   .pesan{
     text-align:center;
     border-top:1px solid #ccc;
     margin-top:5px;
-    padding-top:8px;
-    font-size:15px;
+    padding-top:6px;
+    font-size:13px;
     font-weight:bold;
-    line-height:1.7;
+    line-height:1.6;
   }
   </style>
   </head>
   <body>
-  <div class="stiker">
-    <div class="judul">
-      Instalasi Gizi<br>
-      RSU SARASWATI<br>
-      AVISENA
-    </div>
-
-    <div class="data">
-      Nomor RM : ${aman(p.nomor_rm)}<br>
-      Nama : ${aman(p.nama)}<br>
-      Tgl Lahir : ${aman(p.tanggal_lahir || "-")}<br>
-      Ruangan : ${aman(p.kamar)}<br>
-      Diit : ${aman(p.diet)}
-    </div>
-
-    <div class="pesan">
-      Pasien yang kami hormati<br>
-      Di mohon makanan ini di konsumsi
-      kurang dari 1 jam.<br>
-      Peralatan makan kotor akan diambil
-      setelah satu jam oleh petugas.<br>
-      Terima Kasih, Semoga lekas sembuh
-    </div>
-  </div>
+  ${isi}
   <script>
   window.onload=function(){
     window.print();
@@ -433,7 +443,16 @@ function cetakStiker(i){
   `);
 
   w.document.close();
- }
+}
+
+
+
+
+
+  
+
+
+
  
 function ubahStatus(i){
   if(jabatan!=="Pramusaji" && jabatan!=="Ahli Gizi") return;
