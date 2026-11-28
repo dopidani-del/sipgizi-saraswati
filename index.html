@@ -263,27 +263,23 @@ else if((halaman==="Laporan" && (jabatan==="Ahli Gizi"||jabatan==="Kepala Instal
 }
 
 
-
 function tambahPasien(){
   let nomorRM=document.getElementById("pRM").value.trim();
+  let tanggalLahir=document.getElementById("pLahir").value.trim();
   let nama=document.getElementById("pNama").value.trim();
   let kamar=document.getElementById("pKamar").value.trim();
 
-  if(!nomorRM || !nama || !kamar){
-    alert("Isi nomor RM, nama dan ruangan.");
+  if(!nomorRM || !tanggalLahir || !nama || !kamar){
+    alert("Isi nomor RM, tanggal lahir, nama dan ruangan.");
     return;
   }
 
   let pasien=data.find(p =>
-    p.nomor_rm===nomorRM ||
-    (
-      String(p.nama || "").toLowerCase()===nama.toLowerCase() &&
-      String(p.kamar || "").toLowerCase()===kamar.toLowerCase()
-    )
+    p.nomor_rm===nomorRM
   );
 
   if(pasien){
-    pasien.nomor_rm=nomorRM;
+    pasien.tanggal_lahir=tanggalLahir;
     pasien.nama=nama;
     pasien.kamar=kamar;
 
@@ -295,6 +291,7 @@ function tambahPasien(){
   }else{
     data.push({
       nomor_rm:nomorRM,
+      tanggal_lahir:tanggalLahir,
       nama:nama,
       kamar:kamar,
       diet:jabatan==="Ahli Gizi"
@@ -311,6 +308,9 @@ function tambahPasien(){
   alert("Data pasien berhasil disimpan.");
   tampil("Data Pasien");
 }
+ 
+
+
 
 
 
