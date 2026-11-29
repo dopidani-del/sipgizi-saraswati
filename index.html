@@ -459,11 +459,14 @@ function tabelPasien(aksi){
   <td>${aman(p.waktu)}</td>
   <td>${p.status}</td>
   <td>
-  ${aksi?`<button onclick="ubahStatus(${i})">${p.status==="Sudah"?"Batalkan":"Tandai terkirim"}</button>`:""}
-  </td>
-  </tr>`).join("")}
-  </table></div></div>`;
-}
+  ${aksi ? `
+<button onclick="ubahStatus(${i})">
+${p.status==="Sudah"?"Batalkan":"Tandai terkirim"}
+</button>
+<button onclick="tandaiPulang(${i})">
+Pasien Pulang
+</button>
+` : ""}
 
 
 
@@ -593,7 +596,25 @@ ${isi}
 
 
 
- 
+ async function tandaiPulang(i){
+  if(jabatan!=="Ahli Gizi" && jabatan!=="Pramusaji") return;
+
+  if(!confirm("Tandai pasien ini sudah pulang?")) return;
+
+  const { error } = await supabaseClient
+    .from("patients")
+    .update({ status_pasien: "pulang" })
+    .eq("id", data[i].id);
+
+  if(error){
+    alert("Gagal mengubah status: " + error.message);
+    return;
+  }
+
+  await muatPasien();
+  alert("Pasien berhasil ditandai pulang.");
+  tampil(jabatan==="Pramusaji" ? "Distribusi" : "Data Pasien");
+ }
 function ubahStatus(i){
   if(jabatan!=="Pramusaji" && jabatan!=="Ahli Gizi") return;
 
