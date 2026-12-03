@@ -135,7 +135,7 @@ async function masuk(){
   const { data: profil, error: errorProfil } =
     await supabaseClient
       .from("staff_profiles")
-      .select("nama_petugas,jabatan")
+      .select("nama,jabatan")
       .eq("id", hasil.user.id)
       .single();
 
@@ -157,7 +157,7 @@ async function masuk(){
     return;
   }
 
-  pengguna = profil.nama_petugas;
+ pengguna = profil.nama;
   jabatan = daftarJabatan[profil.jabatan];
 
   document.getElementById("login").classList.add("hidden");
