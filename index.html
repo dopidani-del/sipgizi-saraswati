@@ -117,7 +117,6 @@ async function muatPasien(){
   }));
   }
 async function masuk(){
-  alert("Tombol login tertekan");
   const email = document.getElementById("emailLogin").value.trim();
   const password = document.getElementById("passwordLogin").value;
 
@@ -471,8 +470,12 @@ Pasien Pulang
 </button>
 ` : ""
   }
-
-
+  </td>
+  </tr>`).join("")}
+  </table>
+  </div>
+  </div>`;
+}
 
 function cetakSemuaStiker(){
   if(data.length===0){
