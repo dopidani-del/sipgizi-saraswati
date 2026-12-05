@@ -19,18 +19,14 @@
 
 ## Decisions, constraints & rationale
 
-- Teknologi: vanilla HTML/CSS/JS dalam satu `index.html` (tanpa framework/build step); Supabase via CDN untuk Auth + database; localStorage untuk data demo/jadwal; fitur cetak browser.
-- Proyek terhubung ke GitHub. Isi repo: `index.html`, `README.md`, `.gitignore`, dan `package-lock.json` kosong tanpa `package.json` — error `npm install` bisa diabaikan.
+- Teknologi: vanilla HTML/CSS/JS dalam satu `index.html` (tanpa framework); **Vite kini dipakai sebagai static dev server** via `package.json` baru (disetujui pengguna, dibuat tanpa menyentuh `index.html`); Supabase via CDN untuk Auth + database; localStorage untuk data demo/jadwal; fitur cetak browser.
+- Isi repo kini: `index.html`, `README.md`, `.gitignore`, `package.json` (Vite), `package-lock.json`, `node_modules`. Vite sudah terpasang, build sukses, dan **Preview Bolt berjalan normal** — masalah "No preview available" selesai.
 - Kendala aktif dari pengguna: jangan hapus file, jangan ubah kode, jangan buat tabel DB/akun petugas/isikan data pasien, jangan publikasi — sampai diminta.
-- **Penyebab "No preview available"** (sudah dijelaskan ke pengguna): Bolt menjalankan Preview via perintah dev yang membaca `package.json`; file itu tidak ada. Solusi yang ditunggu izin: buat `package.json` sederhana dengan static dev server (tanpa menyentuh kode aplikasi).
-- Kondisi database Supabase: **belum ada tabel** `patients`/`staff_profiles` dan belum ada akun petugas → login dan data pasien selalu gagal meski kode benar.
+- Kondisi database Supabase: **belum ada tabel** `patients`/`staff_profiles` dan belum ada akun petugas → login dan data pasien tetap gagal meski aplikasi tampil.
 - Bug teridentifikasi (belum diperbaiki): fungsi render tabel pasien terpotong/menyatu dengan fungsi stiker; status "terkirim" hanya ke localStorage; popup uji "Tombol login tertekan" tertinggal di tombol Masuk; jabatan Kepala Instalasi tidak bisa login & menu Monitoring tak muncul; porsi Dapur selalu 0 (waktu makan "Belum ditentukan" saat load dari DB); tanggal lahir tidak tersimpan ke DB.
 
 ## Open questions & assumptions
 
-- Menunggu keputusan pengguna, dua opsi yang ditawarkan: (a) buat `package.json` agar Preview berjalan, atau (b) lanjut ke pembuatan tabel database.
-- Rencana bertahap yang sudah diajukan (menunggu persetujuan):
-  - Tahap 1: buat tabel `patients` + `staff_profiles` dengan RLS, akun Ahli Gizi pertama, perbaiki fungsi tabel pasien & hapus popup uji.
-  - Tahap 2: persist distribusi/waktu makan/tanggal lahir ke DB, lengkapi Kepala Instalasi + Monitoring, pindahkan jadwal petugas ke DB.
-  - Tahap 3: riwayat distribusi harian, pencarian/filter pasien, aktivasi akun petugas baru oleh Ahli Gizi dari aplikasi.
-- Asumsi: cara sementara menjalankan aplikasi adalah membuka `index.html` langsung di browser (login tetap gagal sampai DB diisi).
+- Langkah berikutnya yang ditunggu persetujuan: Tahap 1 — buat tabel `patients` + `staff_profiles` dengan RLS, akun Ahli Gizi pertama, perbaiki fungsi tabel pasien & hapus popup uji.
+- Rencana bertahap yang sudah diajukan: Tahap 2 — persist distribusi/waktu makan/tanggal lahir ke DB, lengkapi Kepala Instalasi + Monitoring, pindahkan jadwal petugas ke DB. Tahap 3 — riwayat distribusi harian, pencarian/filter pasien, aktivasi akun petugas baru oleh Ahli Gizi.
+- Cara menjalankan kini: Preview Bolt otomatis (Vite dev server); lokal: `npm install` lalu `npm run dev` (http://localhost:5173).
