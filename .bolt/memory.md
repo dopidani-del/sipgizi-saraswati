@@ -20,15 +20,17 @@
 ## Decisions, constraints & rationale
 
 - Teknologi: vanilla HTML/CSS/JS dalam satu `index.html` (tanpa framework/build step); Supabase via CDN untuk Auth + database; localStorage untuk data demo/jadwal; fitur cetak browser.
-- Proyek punya `package-lock.json` tanpa `package.json` (tanpa instalasi paket) — error `npm install` bisa diabaikan.
-- Kendala aktif: jangan hapus file, jangan ubah kode, jangan ganti desain sampai pengguna setuju.
+- Proyek terhubung ke GitHub. Isi repo: `index.html`, `README.md`, `.gitignore`, dan `package-lock.json` kosong tanpa `package.json` — error `npm install` bisa diabaikan.
+- Kendala aktif dari pengguna: jangan hapus file, jangan ubah kode, jangan buat tabel DB/akun petugas/isikan data pasien, jangan publikasi — sampai diminta.
+- **Penyebab "No preview available"** (sudah dijelaskan ke pengguna): Bolt menjalankan Preview via perintah dev yang membaca `package.json`; file itu tidak ada. Solusi yang ditunggu izin: buat `package.json` sederhana dengan static dev server (tanpa menyentuh kode aplikasi).
 - Kondisi database Supabase: **belum ada tabel** `patients`/`staff_profiles` dan belum ada akun petugas → login dan data pasien selalu gagal meski kode benar.
 - Bug teridentifikasi (belum diperbaiki): fungsi render tabel pasien terpotong/menyatu dengan fungsi stiker; status "terkirim" hanya ke localStorage; popup uji "Tombol login tertekan" tertinggal di tombol Masuk; jabatan Kepala Instalasi tidak bisa login & menu Monitoring tak muncul; porsi Dapur selalu 0 (waktu makan "Belum ditentukan" saat load dari DB); tanggal lahir tidak tersimpan ke DB.
 
 ## Open questions & assumptions
 
-- Asumsi: pengguna akan menyetujui rencana bertahap yang sudah diajukan (laporan pemeriksaan):
+- Menunggu keputusan pengguna, dua opsi yang ditawarkan: (a) buat `package.json` agar Preview berjalan, atau (b) lanjut ke pembuatan tabel database.
+- Rencana bertahap yang sudah diajukan (menunggu persetujuan):
   - Tahap 1: buat tabel `patients` + `staff_profiles` dengan RLS, akun Ahli Gizi pertama, perbaiki fungsi tabel pasien & hapus popup uji.
   - Tahap 2: persist distribusi/waktu makan/tanggal lahir ke DB, lengkapi Kepala Instalasi + Monitoring, pindahkan jadwal petugas ke DB.
   - Tahap 3: riwayat distribusi harian, pencarian/filter pasien, aktivasi akun petugas baru oleh Ahli Gizi dari aplikasi.
-- Menunggu konfirmasi pengguna sebelum melakukan perubahan apa pun; langkah pertama yang direkomendasikan: Tahap 1 (tabel DB + akun pertama).
+- Asumsi: cara sementara menjalankan aplikasi adalah membuka `index.html` langsung di browser (login tetap gagal sampai DB diisi).
